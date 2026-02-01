@@ -1,0 +1,3843 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>moonstone - Dashboard</title>
+    <link rel="icon" type="image/png" href="./logo.gif">
+    <meta name="description" content="لوحة إدارة الرتب لنظام moonstone ">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5865F2;
+            --primary-light: #7289DA;
+            --primary-dark: #4752C4;
+            --accent: #EB459E;
+            --bg-dark: #0B0F1A;
+            --bg-darker: #070A12;
+            --bg-card: rgba(17, 24, 39, 0.8);
+            --bg-card-hover: rgba(23, 32, 48, 0.9);
+            --bg-input: rgba(30, 41, 59, 0.8);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border: rgba(148, 163, 184, 0.1);
+            --border-hover: rgba(88, 101, 242, 0.3);
+            --success: #22C55E;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --glass: rgba(255, 255, 255, 0.03);
+            --sidebar-width: 320px;
+            --header-height: 72px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-dark);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Background */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 50% 30% at 0% 0%, rgba(88, 101, 242, 0.08), transparent),
+                radial-gradient(ellipse 40% 25% at 100% 100%, rgba(235, 69, 158, 0.06), transparent);
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: rgba(11, 15, 26, 0.9);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            z-index: 100;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        .brand-info h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .brand-info span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-toggle:hover {
+            background: var(--bg-card);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .lang-toggle svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary);
+        }
+
+        .lang-toggle #currentLang {
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* RTL Support */
+        body.rtl {
+            direction: rtl;
+        }
+
+        body.rtl .sidebar {
+            right: auto;
+            left: 0;
+        }
+
+        body.rtl .content {
+            margin-right: 0;
+            margin-left: var(--sidebar-width);
+        }
+
+        body.rtl .header-brand {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .header-actions {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .panel-item {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .admin-item {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .admin-item:hover {
+            transform: translateX(4px);
+        }
+
+        body.rtl .card-header {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .form-label {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .notification {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .logout-btn {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .action-btn {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .tab {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .role-item {
+            flex-direction: row-reverse;
+        }
+
+        body.rtl .user-profile {
+            flex-direction: row-reverse;
+        }
+
+        @media (max-width: 992px) {
+            body.rtl .content {
+                margin-left: 0;
+            }
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px 8px 8px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-profile:hover {
+            background: var(--bg-card);
+            border-color: var(--border-hover);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: flex;
+            padding-top: var(--header-height);
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(11, 15, 26, 0.6);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border);
+            padding: 24px;
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            right: 0;
+            top: var(--header-height);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary);
+        }
+
+        .panel-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .panel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .panel-item:hover {
+            background: var(--bg-card);
+            border-color: var(--border-hover);
+            transform: translateX(-4px);
+        }
+
+        .panel-item.active {
+            background: rgba(88, 101, 242, 0.1);
+            border-color: var(--primary);
+        }
+
+        .panel-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .panel-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .panel-id {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'Courier New', monospace;
+        }
+
+        .panel-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .panel-id {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+        }
+
+        .panel-delete {
+            padding: 8px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .panel-delete svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .create-panel-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+
+        .create-panel-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.3);
+        }
+
+        .create-panel-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 32px;
+            margin-right: var(--sidebar-width);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 40px;
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            max-width: 500px;
+            margin: 60px auto;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.1), rgba(235, 69, 158, 0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .empty-icon svg {
+            width: 40px;
+            height: 40px;
+            color: var(--primary);
+        }
+
+        .empty-state h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Panel Editor */
+        .panel-editor {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel-editor.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 6px;
+            background: var(--bg-card);
+            border-radius: 14px;
+            margin-bottom: 28px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+            background: var(--glass);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 24px;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.15), rgba(235, 69, 158, 0.1));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .form-label svg {
+            width: 16px;
+            height: 16px;
+            color: var(--primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.1);
+        }
+
+        .form-input:hover {
+            border-color: var(--primary-dark);
+        }
+
+        /* Custom Select Container */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select {
+            position: relative;
+        }
+
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .custom-select-trigger:hover {
+            border-color: var(--primary-dark);
+        }
+
+        .custom-select-trigger:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.1);
+        }
+
+        .custom-select-text {
+            flex: 1;
+        }
+
+        .custom-select-arrow {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+            transition: transform 0.2s;
+        }
+
+        .custom-select.open .custom-select-arrow {
+            transform: rotate(180deg);
+        }
+
+        .custom-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: 4px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .custom-options.show {
+            display: block;
+        }
+
+        .custom-option {
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .custom-option:last-child {
+            border-bottom: none;
+        }
+
+        .custom-option:hover {
+            background: var(--bg-input);
+        }
+
+        .custom-option.selected {
+            background: var(--primary);
+            color: white;
+        }
+
+        .role-option-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .role-option-members {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .custom-select-trigger.selected .custom-select-text {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Permission Options Styling */
+        .permission-option[data-value="grantable"] {
+            border-left: 4px solid var(--warning);
+        }
+
+        .permission-option[data-value="admin"] {
+            border-left: 4px solid var(--danger);
+        }
+
+        .permission-option[data-value="both"] {
+            border-left: 4px solid var(--primary);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input.readonly {
+            background: rgba(15, 20, 30, 0.6);
+            cursor: not-allowed;
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Color Picker */
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .color-picker {
+            width: 60px;
+            height: 48px;
+            padding: 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .color-preview {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        /* Permission Cards */
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .permission-card {
+            padding: 20px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .permission-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .permission-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 14px;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.15), rgba(235, 69, 158, 0.1));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .permission-icon svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .permission-icon.admin { color: var(--danger); }
+        .permission-icon.grantable { color: var(--success); }
+        .permission-icon.both { color: var(--warning); }
+
+        .permission-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .permission-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Add Role Form */
+        .add-role-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+            padding: 24px;
+            background: rgba(88, 101, 242, 0.05);
+            border: 1px solid rgba(88, 101, 242, 0.1);
+            border-radius: 16px;
+            margin-bottom: 28px;
+        }
+
+        .add-role-btn {
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--success), #16A34A);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            height: 48px;
+        }
+
+        .add-role-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .add-role-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Roles List */
+        .roles-list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .roles-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(88, 101, 242, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .roles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .role-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px 16px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: all 0.2s;
+            min-height: 140px;
+            text-align: center;
+            position: relative;
+        }
+
+        .role-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .role-emoji {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-input);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', sans-serif;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1;
+            word-wrap: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 8px;
+        }
+
+        .role-emoji .emoji-image {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .role-emoji .emoji-fallback {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        /* Role Sections */
+        .role-section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .section-icon {
+            font-size: 20px;
+        }
+
+        .section-title {
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .section-count {
+            background: var(--bg-input);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .role-section-content {
+            margin-bottom: 20px;
+        }
+
+        .role-section-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+        }
+
+        .role-section-content .role-item {
+            margin-bottom: 0;
+        }
+
+        .role-id {
+            background: var(--bg-input);
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        .role-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+
+        .role-id-text {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .role-badge.admin {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .role-badge.grantable {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .role-badge.both {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .role-delete {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+
+        .role-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            opacity: 1;
+        }
+
+        .role-delete svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .roles-empty {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-secondary);
+        }
+
+        /* Discord Preview Section - RTL */
+        .discord-preview {
+            background: #313338;
+            border-radius: 8px;
+            padding: 0;
+            max-width: 432px;
+            margin-bottom: 28px;
+            font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        .discord-message {
+            padding: 4px 48px 4px 8px;
+            position: relative;
+            min-height: 32px;
+        }
+
+        .discord-message:hover {
+            background: #2e3035;
+        }
+
+        .discord-avatar {
+            position: absolute;
+            right: 8px;
+            top: 4px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .discord-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .discord-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            background: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .discord-header {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+
+        .discord-username {
+            font-size: 13px;
+            font-weight: 500;
+            color: #f2f3f5;
+            cursor: pointer;
+            line-height: 1.375;
+        }
+
+        .discord-username:hover {
+            text-decoration: underline;
+        }
+
+        .discord-bot-tag {
+            background: #5865f2;
+            color: white;
+            padding: 0 3px;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            height: 12px;
+            display: flex;
+            align-items: center;
+            line-height: 1;
+            direction: ltr;
+        }
+
+        .discord-bot-tag svg {
+            width: 8px;
+            height: 8px;
+            margin-left: 1px;
+        }
+
+        .discord-timestamp {
+            font-size: 9px;
+            color: #949ba4;
+            margin-right: auto;
+            font-weight: 400;
+            direction: ltr;
+        }
+
+        /* Discord Embed - RTL */
+        .discord-embed {
+            display: flex;
+            flex-direction: column;
+            max-width: 300px;
+            margin-top: 3px;
+            background: #2b2d31;
+            border-radius: 4px;
+            border-right: 4px solid #5865f2;
+            border-left: none;
+            overflow: hidden;
+        }
+
+        .discord-embed-wrapper {
+            padding: 6px 8px 6px 8px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            grid-template-rows: auto;
+        }
+
+        .discord-embed-content {
+            min-width: 0;
+        }
+
+        .discord-embed-author {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+            margin-top: 2px;
+        }
+
+        .discord-embed-author-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .discord-embed-author-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #f2f3f5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .discord-embed-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #00a8fc;
+            margin-top: 2px;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+
+        .discord-embed-title:hover {
+            text-decoration: underline;
+        }
+
+        .discord-embed-description {
+            font-size: 11px;
+            color: #dbdee1;
+            line-height: 1.2;
+            white-space: pre-wrap;
+            margin-top: 2px;
+        }
+
+        .discord-embed-description code {
+            background: #1e1f22;
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
+            font-size: 85%;
+            font-family: Consolas, 'Andale Mono WT', 'Andale Mono', 'Lucida Console', monospace;
+        }
+
+        .discord-embed-description pre {
+            background: #2b2d31;
+            border: 1px solid #1e1f22;
+            border-radius: 4px;
+            padding: 4px;
+            margin: 2px 0;
+            overflow-x: auto;
+        }
+
+        .discord-embed-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .discord-embed-field {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .discord-embed-field.inline {
+            flex: 0 0 calc(33.33% - 4px);
+            min-width: 60px;
+        }
+
+        .discord-embed-field-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: #f2f3f5;
+            margin-bottom: 1px;
+        }
+
+        .discord-embed-field-value {
+            font-size: 10px;
+            color: #dbdee1;
+            line-height: 1.1;
+            white-space: pre-wrap;
+        }
+
+        .discord-embed-thumbnail {
+            grid-row: 1 / span 8;
+            grid-column: 2;
+            margin-right: 6px;
+            margin-top: 4px;
+            max-width: 50px;
+            max-height: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .discord-embed-image-wrapper {
+            padding: 0 8px;
+            margin-top: 4px;
+        }
+
+        .discord-embed-image {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .discord-embed-footer {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 8px;
+            margin-top: 4px;
+        }
+
+        .discord-embed-footer-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .discord-embed-footer-text {
+            font-size: 9px;
+            color: #a3a6aa;
+            font-weight: 400;
+        }
+
+        .discord-embed-footer-separator {
+            display: inline-block;
+            margin: 0 2px;
+            color: #a3a6aa;
+        }
+
+        /* Discord Buttons - RTL */
+        .discord-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .discord-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 2px 10px;
+            min-width: 40px;
+            min-height: 22px;
+            border: none;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.17s ease, color 0.17s ease;
+            line-height: 14px;
+        }
+
+        .discord-button.primary {
+            background: #5865f2;
+            color: white;
+        }
+
+        .discord-button.primary:hover {
+            background: #4752c4;
+        }
+
+        .discord-button.secondary {
+            background: #4e5058;
+            color: white;
+        }
+
+        .discord-button.secondary:hover {
+            background: #6d6f78;
+        }
+
+        .discord-button.success {
+            background: #248046;
+            color: white;
+        }
+
+        .discord-button.success:hover {
+            background: #1a6334;
+        }
+
+        .discord-button.danger {
+            background: #da373c;
+            color: white;
+        }
+
+        .discord-button.danger:hover {
+            background: #a12828;
+        }
+
+        .discord-button svg {
+            width: 10px;
+            height: 10px;
+        }
+
+        /* Discord Code Block */
+        .discord-codeblock {
+            background: #2b2d31;
+            border: 1px solid #1e1f22;
+            border-radius: 4px;
+            padding: 4px 6px;
+            margin: 2px 0;
+            font-family: Consolas, 'Andale Mono WT', 'Andale Mono', 'Lucida Console', monospace;
+            font-size: 10px;
+            color: #dbdee1;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, var(--warning), #D97706);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .action-btn.warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
+            border: 1px solid rgba(88, 101, 242, 0.2);
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4);
+            border-color: rgba(88, 101, 242, 0.4);
+        }
+
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--success), #16A34A);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .action-btn.success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        .action-btn.warning {
+            background: linear-gradient(135deg, var(--warning), #D97706);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .action-btn.warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        /* Notifications */
+        .notification-container {
+            position: fixed;
+            top: calc(var(--header-height) + 20px);
+            left: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .notification {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            min-width: 320px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .notification.removing {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideOut {
+            to { opacity: 0; transform: translateX(-20px); }
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .notification.warning .notification-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .notification.info .notification-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .notification-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 450px;
+            width: 90%;
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.15), rgba(235, 69, 158, 0.1));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .modal-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.cancel {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .modal-btn.cancel:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(88, 101, 242, 0.3);
+        }
+
+        .modal-btn.danger {
+            background: linear-gradient(135deg, var(--danger), #DC2626);
+            color: white;
+        }
+
+        .modal-btn.danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 280px;
+            }
+            .content {
+                margin-right: 280px;
+            }
+            :root {
+                --sidebar-width: 280px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                display: none;
+            }
+            .content {
+                margin-right: 0;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .permission-grid {
+                grid-template-columns: 1fr;
+            }
+            .add-role-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 16px;
+            }
+            .content {
+                padding: 20px 16px;
+            }
+            .tabs {
+                flex-wrap: wrap;
+            }
+            .tab {
+                flex: none;
+                width: calc(50% - 2px);
+            }
+        }
+
+        /* Admins List */
+        .admins-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .admin-item:hover {
+            background: var(--bg-card);
+            border-color: var(--border-hover);
+            transform: translateX(-4px);
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            background: var(--bg-input);
+        }
+
+        .admin-avatar-placeholder {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            border: 2px solid var(--primary);
+        }
+
+        .admin-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .admin-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-id {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: 'Courier New', monospace;
+        }
+
+        .admin-badge {
+            padding: 4px 10px;
+            background: linear-gradient(135deg, rgba(88, 101, 242, 0.15), rgba(235, 69, 158, 0.1));
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-badge.owner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.15));
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .admin-item.owner {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .admin-item.owner:hover {
+            border-color: rgba(245, 158, 11, 0.5);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .admin-item.owner .admin-avatar {
+            border-color: #F59E0B;
+        }
+
+        .admin-item.owner .admin-avatar-placeholder {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+        }
+
+        .admin-online {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+        }
+
+        .add-admin-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.1));
+            border: 1px dashed rgba(34, 197, 94, 0.4);
+            border-radius: 12px;
+            color: var(--success);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+
+        .add-admin-btn:hover {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.15));
+            border-style: solid;
+            transform: translateY(-2px);
+        }
+
+        .add-admin-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .admin-item .admin-delete {
+            padding: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--danger);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+        }
+
+        .admin-item:hover .admin-delete {
+            opacity: 1;
+        }
+
+        .admin-item .admin-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .admin-item .admin-delete svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .user-avatar-hidden {
+            display: none;
+        }
+
+        .no-panels-message {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+        }
+
+        .loading-admins-message {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 20px;
+        }
+
+        .add-role-form .form-group {
+            margin-bottom: 0;
+        }
+
+        .add-role-form .form-input {
+            margin-bottom: 0;
+        }
+
+        .roles-list-header h4 {
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .preview-thumbnail-hidden {
+            display: none;
+        }
+
+        .preview-image-wrapper-hidden {
+            display: none;
+        }
+
+        .modal-icon-success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(22, 163, 74, 0.1));
+            color: var(--success);
+        }
+
+        .modal-btn-success {
+            background: linear-gradient(135deg, var(--success), #16A34A);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-pattern">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <img src="logo.gif" alt="Logo" class="brand-logo">
+            <div class="brand-info">
+                <h1>moonstone</h1>
+                <span data-i18n="header.subtitle">Roles Management System</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <!-- Language Toggle -->
+            <button class="lang-toggle" onclick="toggleLanguage()" title="Change Language">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span id="currentLang">EN</span>
+            </button>
+            <div class="user-profile">
+                <img src="" alt="User" class="user-avatar user-avatar-hidden" id="userAvatar">
+                <div>
+                    <div class="user-name" id="username" data-i18n="header.loading">Loading...</div>
+                    <div class="user-role" data-i18n="header.role">Administrator</div>
+                </div>
+            </div>
+            <a href="/logout" class="logout-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                <span data-i18n="header.logout">Logout</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span data-i18n="sidebar.panels">Panels</span>
+                </div>
+                <div class="panel-list" id="panelList">
+                    <div class="no-panels-message" data-i18n="sidebar.noPanels">
+                        No panels yet
+                    </div>
+                </div>
+                <button class="create-panel-btn" onclick="showCustomInput()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span data-i18n="sidebar.createPanel">Create New Panel</span>
+                </button>
+            </div>
+
+            <!-- Admins Section -->
+            <div class="sidebar-section">
+                <div class="sidebar-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span data-i18n="sidebar.admins">Administrators</span>
+                </div>
+                <div class="admins-list" id="adminsList">
+                    <div class="loading-admins-message" data-i18n="sidebar.loadingAdmins">
+                        Loading admins...
+                    </div>
+                </div>
+                <button class="add-admin-btn" onclick="showAddAdminModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <line x1="20" y1="8" x2="20" y2="14"/>
+                        <line x1="23" y1="11" x2="17" y2="11"/>
+                    </svg>
+                    <span data-i18n="sidebar.addAdmin">Add Admin</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Content -->
+        <main class="content">
+            <!-- Empty State -->
+            <div id="noPanelSelected" class="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                    </svg>
+                </div>
+                <h2 data-i18n="empty.title">Welcome to Dashboard</h2>
+                <p data-i18n="empty.subtitle">Select a panel from the sidebar to start editing, or create a new one to get started.</p>
+            </div>
+
+            <!-- Panel Editor -->
+            <div id="panelEditor" class="panel-editor">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('basic')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        <span data-i18n="tabs.basic">Basic</span>
+                    </button>
+                    <button class="tab" onclick="switchTab('appearance')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                            <path d="M2 2l7.586 7.586"/>
+                            <circle cx="11" cy="11" r="2"/>
+                        </svg>
+                        <span data-i18n="tabs.appearance">Appearance</span>
+                    </button>
+                    <button class="tab" onclick="switchTab('roles')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        <span data-i18n="tabs.roles">Roles</span>
+                    </button>
+                    <button class="tab" onclick="switchTab('preview')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span data-i18n="tabs.preview">Preview</span>
+                    </button>
+                </div>
+
+                <!-- Tab: Basic -->
+                <div id="tab-basic" class="tab-content active">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="card-title" data-i18n="basic.title">Basic Settings</h3>
+                                <p class="card-subtitle" data-i18n="basic.subtitle">Configure the basic panel settings</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                </svg>
+                                <span data-i18n="basic.channelId">Channel ID</span>
+                            </label>
+                            <input type="text" class="form-input readonly" id="panelId" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                                    <line x1="7" y1="7" x2="7.01" y2="7"/>
+                                </svg>
+                                <span data-i18n="basic.panelName">Panel Name</span>
+                            </label>
+                            <input type="text" class="form-input" id="panelName" placeholder="Enter panel name" data-i18n-placeholder="basic.panelNamePlaceholder">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                                <span data-i18n="basic.logChannel">Log Channel ID</span>
+                            </label>
+                            <input type="text" class="form-input" id="logChannelId" placeholder="Enter log channel ID" data-i18n-placeholder="basic.logChannelPlaceholder">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Appearance -->
+                <div id="tab-appearance" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="card-title" data-i18n="appearance.title">Appearance Settings</h3>
+                                <p class="card-subtitle" data-i18n="appearance.subtitle">Customize the embed appearance</p>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="appearance.embedTitle">Embed Title</label>
+                                <input type="text" class="form-input" id="embedTitle" placeholder="Role Management Panel">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="appearance.embedColor">Embed Color</label>
+                                <div class="color-picker-wrapper">
+                                    <input type="color" class="color-picker" id="embedColor" value="#5865f2">
+                                    <input type="text" class="color-preview" id="embedColorText" value="#5865f2" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="appearance.description">Embed Description</label>
+                            <textarea class="form-input" id="embedDescription" placeholder="Select an action from the buttons below"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="appearance.footer">Footer Text</label>
+                            <input type="text" class="form-input" id="embedFooter" placeholder="moonstone System">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="appearance.thumbnail">Thumbnail URL</label>
+                                <input type="text" class="form-input" id="embedThumbnail" placeholder="https://example.com/image.png">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="appearance.image">Image URL</label>
+                                <input type="text" class="form-input" id="embedImage" placeholder="https://example.com/image.png">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Roles -->
+                <div id="tab-roles" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="card-title" data-i18n="roles.title">Authorized Roles</h3>
+                                <p class="card-subtitle" data-i18n="roles.subtitle">Manage which roles can be granted</p>
+                            </div>
+                        </div>
+
+                        <!-- Permission Types -->
+                        <div class="permission-grid">
+                            <div class="permission-card">
+                                <div class="permission-icon admin">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    </svg>
+                                </div>
+                                <div class="permission-name" data-i18n="roles.admin">Admin</div>
+                                <div class="permission-desc" data-i18n="roles.adminDesc">Can grant/remove all roles</div>
+                            </div>
+                            <div class="permission-card">
+                                <div class="permission-icon grantable">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="16 12 12 8 8 12"/>
+                                        <line x1="12" y1="16" x2="12" y2="8"/>
+                                    </svg>
+                                </div>
+                                <div class="permission-name" data-i18n="roles.grantable">Grantable</div>
+                                <div class="permission-desc" data-i18n="roles.grantableDesc">Can be granted to members</div>
+                            </div>
+                            <div class="permission-card">
+                                <div class="permission-icon both">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                    </svg>
+                                </div>
+                                <div class="permission-name" data-i18n="roles.both">Both</div>
+                                <div class="permission-desc" data-i18n="roles.bothDesc">Has both permissions</div>
+                            </div>
+                        </div>
+
+                        <!-- Add Role Form -->
+                        <div class="add-role-form">
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="roles.selectRole">Select Role</label>
+                                <div class="custom-select-container">
+                                    <div class="custom-select" id="customRoleSelect">
+                                        <div class="custom-select-trigger">
+                                            <span class="custom-select-text" data-i18n="roles.selectRolePlaceholder">Choose a role...</span>
+                                            <svg class="custom-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6,9 12,15 18,9"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div class="custom-options" id="customRoleOptions">
+                                            <!-- Options will be populated by JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="roles.emoji">Emoji</label>
+                                <input type="text" class="form-input" id="newRoleEmoji" placeholder="Custom emoji" data-i18n-placeholder="roles.emojiPlaceholder">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="roles.permission">Permission</label>
+                                <div class="custom-select-container">
+                                    <div class="custom-select" id="customPermissionSelect">
+                                        <div class="custom-select-trigger">
+                                            <span class="custom-select-text" data-i18n="roles.selectPermission">Choose permission...</span>
+                                            <svg class="custom-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="6,9 12,15 18,9"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div class="custom-options" id="customPermissionOptions">
+                                            <div class="custom-option permission-option" data-value="grantable">
+                                                <div class="role-option-name" data-i18n="roles.grantable">Grantable</div>
+                                                <div class="role-option-members" data-i18n="roles.grantableDesc">Can grant/remove roles</div>
+                                            </div>
+                                            <div class="custom-option permission-option" data-value="admin">
+                                                <div class="role-option-name" data-i18n="roles.admin">Admin</div>
+                                                <div class="role-option-members" data-i18n="roles.adminDesc">Has both permissions</div>
+                                            </div>
+                                            <div class="custom-option permission-option" data-value="both">
+                                                <div class="role-option-name" data-i18n="roles.both">Both</div>
+                                                <div class="role-option-members" data-i18n="roles.bothDesc">Can grant/remove all roles</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="add-role-btn" onclick="addNewRole()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                <span data-i18n="roles.add">Add</span>
+                            </button>
+                        </div>
+
+                        <!-- Roles List -->
+                        <div class="roles-list-header">
+                            <h4 data-i18n="roles.addedRoles">Added Roles</h4>
+                            <div class="roles-count" id="rolesCountBadge">0 <span data-i18n="roles.count">roles</span></div>
+                        </div>
+                        <div class="roles-list" id="rolesList">
+                            <div class="roles-empty" data-i18n="roles.noRoles">No roles added yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Preview -->
+                <div id="tab-preview" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="card-title" data-i18n="preview.title">Live Preview</h3>
+                                <p class="card-subtitle" data-i18n="preview.subtitle">See how your panel will look</p>
+                            </div>
+                        </div>
+
+                        <!-- Discord Message Preview -->
+                        <div class="discord-preview">
+                            <div class="discord-message">
+                                <!-- Avatar -->
+                                <div class="discord-avatar">
+                                    <div class="discord-avatar-fallback">A</div>
+                                </div>
+
+                                <!-- Message Header -->
+                                <div class="discord-header">
+                                    <span class="discord-username">moonstone</span>
+                                    <span class="discord-bot-tag">
+                                        <svg viewBox="0 0 16 16" fill="currentColor">
+                                            <path d="M7.4,11.17,4,8.62,5,7.26l2,1.53L10.64,4l1.36,1Z"/>
+                                        </svg>
+                                        BOT
+                                    </span>
+                                    <span class="discord-timestamp">Today at <span id="current-time">12:00</span></span>
+                                </div>
+
+                                <!-- Embed -->
+                                <div class="discord-embed" id="previewEmbed">
+                                    <div class="discord-embed-wrapper">
+                                        <div class="discord-embed-content">
+                                            <!-- Author -->
+                                            <div class="discord-embed-author" id="previewAuthor">
+                                                <img src="./logo.gif" class="discord-embed-author-icon" onerror="this.style.display='none'">
+                                                <span class="discord-embed-author-name">⚡ نظام إعطاء الرتب</span>
+                                            </div>
+
+                                            <!-- Title -->
+                                            <div class="discord-embed-title" id="previewTitle">لوحة إدارة الرتب</div>
+
+                                            <!-- Description -->
+                                            <div class="discord-embed-description" id="previewDescription">
+                                                <div class="discord-codeblock" id="previewDescCode">اختر إجراء من الأزرار أدناه.</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Thumbnail -->
+                                        <img src="" class="discord-embed-thumbnail preview-thumbnail-hidden" id="previewThumbnail" onerror="this.style.display='none'">
+                                    </div>
+
+                                    <!-- Image -->
+                                    <div class="discord-embed-image-wrapper preview-image-wrapper-hidden" id="previewImageWrapper">
+                                        <img src="" class="discord-embed-image" id="previewImage" onerror="this.parentElement.style.display='none'">
+                                    </div>
+
+                                    <!-- Footer (below image) -->
+                                    <div class="discord-embed-footer">
+                                        <img src="./logo.gif" class="discord-embed-footer-icon" onerror="this.style.display='none'" id="previewFooterIcon">
+                                        <span class="discord-embed-footer-text">
+                                            <span id="previewFooter">🔧 Roles Management System</span>
+                                            <span class="discord-embed-footer-separator">•</span>
+                                            <span id="previewTimestamp">Today at 12:00 PM</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Buttons -->
+                                <div class="discord-buttons">
+                                    <button class="discord-button success">✅ منح الرتب</button>
+                                    <button class="discord-button danger">❌ إزالة الرتب</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="action-btn primary" onclick="updatePreview()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"/>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                </svg>
+                                <span data-i18n="preview.refresh">Refresh Preview</span>
+                            </button>
+                            <button class="action-btn success" onclick="savePanel()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                                    <polyline points="17 21 17 13 7 13 7 21"/>
+                                    <polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                <span data-i18n="preview.save">Save Changes</span>
+                            </button>
+                            <button class="action-btn warning" onclick="sendPanel()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"/>
+                                    <polygon points="22,2 15,22 11,13 2,9"/>
+                                </svg>
+                                <span data-i18n="preview.send">Send Panel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                </div>
+                <h2 class="modal-title" id="confirmTitle">Confirm Action</h2>
+                <p class="modal-subtitle" id="confirmMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeConfirmModal()" data-i18n="modal.cancel">Cancel</button>
+                <button class="modal-btn danger" onclick="confirmAction()" data-i18n="modal.confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Panel Modal -->
+    <div class="modal" id="customInputModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </div>
+                <h2 class="modal-title" data-i18n="modal.createPanel">Create New Panel</h2>
+                <p class="modal-subtitle" data-i18n="modal.createPanelSubtitle">Enter the channel ID where you want to create the panel</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="modal.panelName">Panel Name</label>
+                <input type="text" class="form-input" id="panelNameInput" placeholder="My Custom Panel">
+            </div>
+            <div class="form-group">
+                <label class="form-label" data-i18n="modal.channelId">Channel ID</label>
+                <input type="text" class="form-input" id="channelIdInput" placeholder="123456789012345678">
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="cancelCustomInput()" data-i18n="modal.cancel">Cancel</button>
+                <button class="modal-btn confirm" onclick="confirmCustomInput()" data-i18n="modal.create">Create Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Admin Modal -->
+    <div class="modal" id="addAdminModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon modal-icon-success">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="8.5" cy="7" r="4"/>
+                        <line x1="20" y1="8" x2="20" y2="14"/>
+                        <line x1="23" y1="11" x2="17" y2="11"/>
+                    </svg>
+                </div>
+                <h2 class="modal-title" data-i18n="modal.addAdmin">Add New Admin</h2>
+                <p class="modal-subtitle" data-i18n="modal.addAdminSubtitle">Enter Discord User ID to grant dashboard access</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span data-i18n="modal.userId">User ID</span>
+                </label>
+                <input type="text" class="form-input" id="newAdminId" placeholder="123456789012345678">
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="hideAddAdminModal()" data-i18n="modal.cancel">Cancel</button>
+                <button class="modal-btn confirm modal-btn-success" onclick="addNewAdmin()" data-i18n="modal.addAdminBtn">Add Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        let panels = {};
+        let currentPanel = null;
+        let currentRoles = {};
+        let confirmCallback = null;
+        let serverRoles = [];
+        let selectedRoleId = '';
+        let selectedPermission = 'grantable';
+
+        // Notification System
+        function showNotification(title, message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+
+            let iconSvg = '';
+            switch(type) {
+                case 'success':
+                    iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+                    break;
+                case 'error':
+                    iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+                    break;
+                case 'warning':
+                    iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+                    break;
+                default:
+                    iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+            }
+
+            notification.innerHTML = `
+                <div class="notification-icon">${iconSvg}</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+            `;
+
+            container.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('removing');
+                setTimeout(() => notification.remove(), 300);
+            }, 3500);
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+
+            if (tabName === 'preview') {
+                updatePreview();
+            }
+        }
+
+        // Color picker sync
+        document.getElementById('embedColor').addEventListener('input', function() {
+            document.getElementById('embedColorText').value = this.value;
+        });
+
+        // Modal Functions
+        function showCustomInput() {
+            document.getElementById('customInputModal').classList.add('active');
+            document.getElementById('channelIdInput').focus();
+        }
+
+        function cancelCustomInput() {
+            document.getElementById('customInputModal').classList.remove('active');
+            document.getElementById('channelIdInput').value = '';
+        }
+
+        function confirmCustomInput() {
+            const panelName = document.getElementById('panelNameInput').value.trim();
+            const channelId = document.getElementById('channelIdInput').value.trim();
+
+            if (!panelName) {
+                showNotification(t('notify.error'), t('notify.enterPanelName'), 'error');
+                return;
+            }
+
+            if (!channelId) {
+                showNotification(t('notify.error'), t('notify.enterChannelId'), 'error');
+                return;
+            }
+
+            if (!/^\d+$/.test(channelId)) {
+                showNotification(t('notify.error'), t('notify.channelIdNumbers'), 'error');
+                return;
+            }
+
+            // Clear inputs
+            document.getElementById('panelNameInput').value = '';
+            document.getElementById('channelIdInput').value = '';
+
+            document.getElementById('customInputModal').classList.remove('active');
+            createNewPanel(channelId, panelName);
+        }
+
+        // Load server roles
+        async function loadServerRoles() {
+            try {
+                const response = await fetch(`${API}/roles`);
+                if (response.ok) {
+                    serverRoles = await response.json();
+                    populateRoleSelect();
+                } else {
+                    console.error('Failed to load server roles');
+                }
+            } catch (error) {
+                console.error('Error loading server roles:', error);
+            }
+        }
+
+        // Populate role select dropdown
+        function populateRoleSelect() {
+            const optionsContainer = document.getElementById('customRoleOptions');
+            const triggerText = document.querySelector('.custom-select-text');
+
+            // Clear existing options
+            optionsContainer.innerHTML = '';
+
+            serverRoles.forEach(role => {
+                // Skip roles that are already added
+                const isAlreadyAdded = Object.keys(currentRoles).some(roleId =>
+                    roleId === role.id && currentRoles[roleId].permissions.length > 0
+                );
+
+                if (!isAlreadyAdded) {
+                    const option = document.createElement('div');
+                    option.className = 'custom-option';
+                    option.dataset.value = role.id;
+                    option.innerHTML = `
+                        <div class="role-option-name">${role.name}</div>
+                        <div class="role-option-members">${role.memberCount} members</div>
+                    `;
+                    option.style.borderLeft = `4px solid ${role.color}`;
+
+                    option.addEventListener('click', () => {
+                        selectCustomOption(role.id, role.name);
+                    });
+
+                    optionsContainer.appendChild(option);
+                }
+            });
+
+            // Reset to placeholder if no role selected
+            if (!selectedRoleId) {
+                triggerText.textContent = t('roles.selectRolePlaceholder') || 'Choose a role...';
+                triggerText.classList.remove('selected');
+            }
+        }
+
+        // Handle custom select option selection
+        function selectCustomOption(roleId, roleName) {
+            selectedRoleId = roleId;
+            const trigger = document.querySelector('.custom-select-trigger');
+            const triggerText = trigger.querySelector('.custom-select-text');
+            const selectContainer = document.querySelector('.custom-select');
+
+            triggerText.textContent = roleName;
+            triggerText.classList.add('selected');
+            selectContainer.classList.remove('open');
+
+            // Close dropdown
+            document.getElementById('customRoleOptions').classList.remove('show');
+        }
+
+        // Handle custom permission selection
+        function selectCustomPermission(permission, text) {
+            selectedPermission = permission;
+            const trigger = document.querySelector('#customPermissionSelect .custom-select-trigger');
+            const triggerText = trigger.querySelector('.custom-select-text');
+            const selectContainer = document.querySelector('#customPermissionSelect');
+
+            triggerText.textContent = text;
+            triggerText.classList.add('selected');
+            selectContainer.classList.remove('open');
+
+            // Close dropdown
+            document.getElementById('customPermissionOptions').classList.remove('show');
+        }
+
+        // Confirm Modal Functions
+        function showConfirmModal(title, message, callback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = callback;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            confirmCallback = null;
+        }
+
+        function confirmAction() {
+            if (confirmCallback) {
+                confirmCallback();
+            }
+            closeConfirmModal();
+        }
+
+        // Close modals on background click
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) closeConfirmModal();
+        });
+
+        document.getElementById('customInputModal').addEventListener('click', function(e) {
+            if (e.target === this) cancelCustomInput();
+        });
+
+        // Enter key for modal
+        document.getElementById('channelIdInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') confirmCustomInput();
+        });
+
+        // Update Preview
+        function updatePreview() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const fullTimestamp = now.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+
+            document.getElementById('current-time').textContent = timeString;
+            document.getElementById('previewTimestamp').textContent = fullTimestamp;
+
+            // Update Title
+            const title = document.getElementById('embedTitle').value || 'لوحة إدارة الرتب';
+            document.getElementById('previewTitle').textContent = `⚡ ${title}`;
+
+            // Update Description in code block
+            const description = document.getElementById('embedDescription').value || 'اختر إجراء من الأزرار أدناه.';
+            document.getElementById('previewDescCode').textContent = description;
+
+            // Update Footer
+            const footer = document.getElementById('embedFooter').value || 'Roles Management System';
+            document.getElementById('previewFooter').textContent = `🔧 ${footer}`;
+
+            // Update Embed Color (right border for RTL)
+            const color = document.getElementById('embedColor').value || '#5865f2';
+            document.getElementById('previewEmbed').style.borderRightColor = color;
+
+            // Update Thumbnail
+            const thumbnailUrl = document.getElementById('embedThumbnail').value;
+            const thumbnailEl = document.getElementById('previewThumbnail');
+            if (thumbnailUrl) {
+                thumbnailEl.src = thumbnailUrl;
+                thumbnailEl.style.display = 'block';
+            } else {
+                thumbnailEl.style.display = 'none';
+            }
+
+            // Update Image
+            const imageUrl = document.getElementById('embedImage').value;
+            const imageWrapper = document.getElementById('previewImageWrapper');
+            const imageEl = document.getElementById('previewImage');
+            if (imageUrl) {
+                imageEl.src = imageUrl;
+                imageWrapper.style.display = 'block';
+            } else {
+                imageWrapper.style.display = 'none';
+            }
+
+        }
+
+        // Role Management
+        function validateEmojiForDisplay(emoji) {
+            if (!emoji) return '🎯';
+
+            // For Unicode emojis, return as is
+            const emojiRegex = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/;
+            if (emojiRegex.test(emoji)) {
+                return emoji;
+            }
+
+            // For custom emojis, return default for display (we handle images separately)
+            return '🎯';
+        }
+
+        function isValidEmoji(emoji) {
+            if (!emoji) return false;
+
+            // Check if it's a Unicode emoji
+            const emojiRegex = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/;
+            if (emojiRegex.test(emoji)) {
+                return true;
+            }
+
+            // Check if it's a custom emoji
+            if (emoji.startsWith('<') && emoji.endsWith('>')) {
+                const match = emoji.match(/<(a?):(\w+):(\d+)>/);
+                return match !== null;
+            }
+
+            return false;
+        }
+
+        function addNewRole() {
+            const roleId = selectedRoleId;
+            const roleType = selectedPermission;
+            let roleEmoji = document.getElementById('newRoleEmoji').value.trim();
+
+            // Validate emoji and use default if invalid
+            if (!isValidEmoji(roleEmoji)) {
+                roleEmoji = '🎯';
+            }
+
+            if (!roleId) {
+                showNotification(t('notify.error'), t('notify.selectRole'), 'error');
+                return;
+            }
+
+            if (!currentRoles[roleId]) {
+                currentRoles[roleId] = { permissions: [], emoji: roleEmoji };
+            }
+
+            if (!currentRoles[roleId].permissions.includes(roleType)) {
+                currentRoles[roleId].permissions.push(roleType);
+            }
+            currentRoles[roleId].emoji = roleEmoji;
+
+            selectedRoleId = '';
+            document.getElementById('newRoleEmoji').value = '';
+            // Reload roles to update the dropdown
+            populateRoleSelect();
+            renderRolesList();
+            showNotification(t('notify.success'), t('notify.roleAdded'), 'success');
+        }
+
+        function renderRolesList() {
+            const list = document.getElementById('rolesList');
+            const roles = Object.keys(currentRoles);
+
+            if (roles.length === 0) {
+                list.innerHTML = `<div class="roles-empty">${t('roles.noRoles')}</div>`;
+                document.getElementById('rolesCountBadge').innerHTML = `0 <span>${t('roles.count')}</span>`;
+                return;
+            }
+
+            // Ensure server roles are loaded
+            if (serverRoles.length === 0) {
+                loadServerRoles().then(() => renderRolesList());
+                return;
+            }
+
+            // Clear existing content
+            list.innerHTML = '';
+
+            // Group roles by permission type
+            const rolesByType = {
+                admin: [],
+                grantable: [],
+                both: []
+            };
+
+            roles.forEach(roleId => {
+                const roleData = currentRoles[roleId];
+                roleData.permissions.forEach(perm => {
+                    if (!rolesByType[perm]) rolesByType[perm] = [];
+                    rolesByType[perm].push({ roleId, roleData, perm });
+                });
+            });
+
+            // Create sections for each permission type
+            const permissionTypes = [
+                { key: 'admin', title: t('roles.admin'), color: 'var(--danger)', icon: '👑' },
+                { key: 'grantable', title: t('roles.grantable'), color: 'var(--warning)', icon: '🎯' },
+                { key: 'both', title: t('roles.both'), color: 'var(--primary)', icon: '⚡' }
+            ];
+
+            permissionTypes.forEach(type => {
+                const typeRoles = rolesByType[type.key];
+                if (typeRoles && typeRoles.length > 0) {
+                    // Create section header
+                    const sectionHeader = document.createElement('div');
+                    sectionHeader.className = 'role-section-header';
+                    sectionHeader.innerHTML = `
+                        <div class="section-icon" style="color: ${type.color}">${type.icon}</div>
+                        <div class="section-title" style="color: ${type.color}">${type.title}</div>
+                        <div class="section-count">${typeRoles.length}</div>
+                    `;
+                    list.appendChild(sectionHeader);
+
+                    // Create section content
+                    const sectionContent = document.createElement('div');
+                    sectionContent.className = 'role-section-content';
+
+                    typeRoles.forEach(({ roleId, roleData }) => {
+                        // Create role item element
+                        const roleItem = document.createElement('div');
+                        roleItem.className = 'role-item';
+
+                        // Create emoji container
+                        const emojiDiv = document.createElement('div');
+                        emojiDiv.className = 'role-emoji';
+                        emojiDiv.setAttribute('data-emoji', roleData.emoji);
+
+                        // Handle emoji display
+                        if (roleData.emoji && roleData.emoji.startsWith('<') && roleData.emoji.endsWith('>')) {
+                            // Custom emoji - create image element
+                            const match = roleData.emoji.match(/<(a?):(\w+):(\d+)>/);
+                            if (match) {
+                                const [, animated, name, id] = match;
+                                const extension = animated ? 'gif' : 'png';
+                                const imageUrl = `https://cdn.discordapp.com/emojis/${id}.${extension}?size=48&quality=lossless`;
+
+                                const img = document.createElement('img');
+                                img.src = imageUrl;
+                                img.alt = name;
+                                img.className = 'emoji-image';
+
+                                const fallback = document.createElement('span');
+                                fallback.className = 'emoji-fallback';
+                                fallback.style.display = 'none';
+                                fallback.textContent = '🤖';
+
+                                emojiDiv.appendChild(img);
+                                emojiDiv.appendChild(fallback);
+
+                                // Handle image load error
+                                img.addEventListener('error', function() {
+                                    img.style.display = 'none';
+                                    fallback.style.display = 'inline-block';
+                                });
+
+                                img.addEventListener('load', function() {
+                                    fallback.style.display = 'none';
+                                });
+                            } else {
+                                emojiDiv.textContent = '🤖';
+                            }
+                        } else {
+                            // Unicode emoji or default
+                            emojiDiv.textContent = validateEmojiForDisplay(roleData.emoji);
+                        }
+
+                        // Create role name/ID element
+                        const roleIdDiv = document.createElement('div');
+                        roleIdDiv.className = 'role-id';
+
+                        // Get role name from server roles
+                        const serverRole = serverRoles.find(r => r.id === roleId);
+                        const roleName = serverRole ? serverRole.name : 'Unknown Role';
+                        roleIdDiv.innerHTML = `<div class="role-name">${roleName}</div><div class="role-id-text">${roleId}</div>`;
+
+                        // Create badge
+                        const badge = document.createElement('span');
+                        badge.className = `role-badge ${type.key}`;
+                        badge.textContent = type.title;
+
+                        // Create delete button
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'role-delete';
+                        deleteBtn.onclick = () => removeRole(roleId, type.key);
+                        deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+                        // Assemble the role item
+                        roleItem.appendChild(emojiDiv);
+                        roleItem.appendChild(roleIdDiv);
+                        roleItem.appendChild(badge);
+                        roleItem.appendChild(deleteBtn);
+
+                        sectionContent.appendChild(roleItem);
+                    });
+
+                    list.appendChild(sectionContent);
+                }
+            });
+
+            document.getElementById('rolesCountBadge').innerHTML = `${roles.length} <span>${t('roles.count')}</span>`;
+
+            // Update preview when roles change
+            updatePreview();
+        }
+
+        function removeRole(roleId, roleType) {
+            if (currentRoles[roleId]) {
+                currentRoles[roleId].permissions = currentRoles[roleId].permissions.filter(p => p !== roleType);
+                if (currentRoles[roleId].permissions.length === 0) {
+                    delete currentRoles[roleId];
+                }
+            }
+            renderRolesList();
+            showNotification(t('notify.deleted'), t('notify.roleRemoved'), 'success');
+        }
+
+        // API Functions
+        async function loadUserInfo() {
+            try {
+                const res = await fetch(`${API}/user`);
+                if (res.ok) {
+                    const user = await res.json();
+                    document.getElementById('username').textContent = user.username;
+
+                    if (user.avatar) {
+                        const avatarUrl = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`;
+                        const avatarImg = document.getElementById('userAvatar');
+                        avatarImg.src = avatarUrl;
+                        avatarImg.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load user info:', error);
+            }
+        }
+
+        async function loadPanels() {
+            try {
+                const res = await fetch(`${API}/panels`);
+                panels = await res.json();
+                renderPanelList();
+            } catch (error) {
+                console.error('Failed to load panels:', error);
+            }
+        }
+
+        async function loadAdmins() {
+            try {
+                const res = await fetch(`${API}/admins`);
+                if (res.ok) {
+                    const admins = await res.json();
+                    renderAdminsList(admins);
+                } else {
+                    renderAdminsList([]);
+                }
+            } catch (error) {
+                console.error('Failed to load admins:', error);
+                renderAdminsList([]);
+            }
+        }
+
+        function renderAdminsList(admins) {
+            const list = document.getElementById('adminsList');
+
+            if (!admins || admins.length === 0) {
+                list.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px;">${t('sidebar.noAdmins')}</div>`;
+                return;
+            }
+
+            let html = '';
+            admins.forEach(admin => {
+                const avatarHtml = admin.avatar
+                    ? `<img src="https://cdn.discordapp.com/avatars/${admin.id}/${admin.avatar}.png" alt="${admin.username}" class="admin-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                       <div class="admin-avatar-placeholder" style="display: none;">${admin.username ? admin.username.charAt(0).toUpperCase() : 'A'}</div>`
+                    : `<div class="admin-avatar-placeholder">${admin.username ? admin.username.charAt(0).toUpperCase() : 'A'}</div>`;
+
+                const badgeClass = admin.isOwner ? 'admin-badge owner' : 'admin-badge';
+                const badgeText = admin.isOwner ? t('badge.owner') : t('badge.admin');
+
+                const deleteBtn = !admin.isOwner ? `
+                    <button class="admin-delete" onclick="removeAdmin('${admin.id}')" title="${t('action.removeAdmin')}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                    </button>
+                ` : '';
+
+                html += `
+                    <div class="admin-item ${admin.isOwner ? 'owner' : ''}">
+                        ${avatarHtml}
+                        <div class="admin-info">
+                            <div class="admin-name">${admin.username || 'Unknown'}</div>
+                            <div class="admin-id">${admin.id}</div>
+                        </div>
+                        <span class="${badgeClass}">${badgeText}</span>
+                        ${deleteBtn}
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+        }
+
+        // Admin Modal Functions
+        function showAddAdminModal() {
+            document.getElementById('addAdminModal').classList.add('active');
+            document.getElementById('newAdminId').focus();
+        }
+
+        function hideAddAdminModal() {
+            document.getElementById('addAdminModal').classList.remove('active');
+            document.getElementById('newAdminId').value = '';
+        }
+
+        async function addNewAdmin() {
+            const userId = document.getElementById('newAdminId').value.trim();
+
+            if (!userId) {
+                showNotification(t('notify.error'), t('notify.enterUserId'), 'error');
+                return;
+            }
+
+            if (!/^\d+$/.test(userId)) {
+                showNotification(t('notify.error'), t('notify.userIdNumbers'), 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API}/admin/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showNotification(t('notify.success'), t('notify.adminAdded'), 'success');
+                    hideAddAdminModal();
+                    loadAdmins();
+                } else {
+                    showNotification(t('notify.error'), data.error || t('notify.failedAddAdmin'), 'error');
+                }
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+        }
+
+        async function removeAdmin(userId) {
+            const title = currentLang === 'ar' ? 'إزالة المسؤول' : 'Remove Admin';
+            const message = currentLang === 'ar' ? 'هل أنت متأكد من إزالة هذا المسؤول؟ هذا الإجراء لا يمكن التراجع عنه.' : 'Are you sure you want to remove this admin? This action cannot be undone.';
+            showConfirmModal(title, message, async () => {
+
+            try {
+                const response = await fetch(`${API}/admin/${userId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showNotification(t('notify.success'), t('notify.adminRemoved'), 'success');
+                    loadAdmins();
+                } else {
+                    showNotification(t('notify.error'), data.error || t('notify.failedRemoveAdmin'), 'error');
+                }
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+            }); // إغلاق callback function
+        }
+
+        // Close modal on background click
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('addAdminModal').addEventListener('click', function(e) {
+                if (e.target === this) hideAddAdminModal();
+            });
+
+            document.getElementById('newAdminId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addNewAdmin();
+            });
+        });
+
+        function renderPanelList() {
+            const list = document.getElementById('panelList');
+            const keys = Object.keys(panels);
+
+            if (keys.length === 0) {
+                list.innerHTML = `<div style="text-align: center; color: var(--text-secondary); padding: 20px;">${t('sidebar.noPanels')}</div>`;
+                return;
+            }
+
+            let html = '';
+            keys.forEach(id => {
+                const panel = panels[id];
+                const isActive = currentPanel === id;
+                html += `
+                    <div class="panel-item ${isActive ? 'active' : ''}" onclick="editPanel('${id}')">
+                        <div class="panel-info">
+                            <div class="panel-name">${panel.name || 'Unnamed Panel'}</div>
+                            <div class="panel-id">#${id}</div>
+                        </div>
+                        <button class="panel-delete" onclick="event.stopPropagation(); deletePanel('${id}')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function editPanel(id) {
+            currentPanel = id;
+            const panel = panels[id];
+
+            document.getElementById('noPanelSelected').style.display = 'none';
+            document.getElementById('panelEditor').classList.add('active');
+
+            document.getElementById('panelId').value = id;
+            document.getElementById('panelName').value = panel.name || '';
+            document.getElementById('logChannelId').value = panel.logChannelId || '';
+            document.getElementById('embedTitle').value = panel.dashboardEmbed?.title || '';
+            document.getElementById('embedDescription').value = panel.dashboardEmbed?.description || '';
+            document.getElementById('embedColor').value = panel.dashboardEmbed?.color || '#5865f2';
+            document.getElementById('embedColorText').value = panel.dashboardEmbed?.color || '#5865f2';
+            document.getElementById('embedFooter').value = panel.dashboardEmbed?.footer || '';
+            document.getElementById('embedThumbnail').value = panel.dashboardEmbed?.thumbnailUrl || '';
+            document.getElementById('embedImage').value = panel.dashboardEmbed?.imageUrl || '';
+
+            currentRoles = {};
+            if (panel.authorizedRoles) {
+                for (const [roleId, roleData] of Object.entries(panel.authorizedRoles)) {
+                    if (roleData && typeof roleData === 'object' && roleData.permissions) {
+                        const emoji = roleData.emoji && isValidEmoji(roleData.emoji) ? roleData.emoji : '🎯';
+                        currentRoles[roleId] = { permissions: [...roleData.permissions], emoji: emoji };
+                    } else if (Array.isArray(roleData)) {
+                        currentRoles[roleId] = { permissions: [...roleData], emoji: '🎯' };
+                    }
+                }
+            }
+
+            renderRolesList();
+            updatePreview();
+            renderPanelList();
+        }
+
+        async function savePanel() {
+            console.log('Save Panel called for panel:', currentPanel);
+            if (!currentPanel) {
+                showNotification(t('notify.error'), t('notify.noPanelSelected'), 'error');
+                return;
+            }
+
+            const id = document.getElementById('panelId').value;
+            const payload = {
+                name: document.getElementById('panelName').value,
+                logChannelId: document.getElementById('logChannelId').value,
+                authorizedRoles: currentRoles,
+                dashboardEmbed: {
+                    title: document.getElementById('embedTitle').value,
+                    description: document.getElementById('embedDescription').value,
+                    color: document.getElementById('embedColor').value,
+                    footer: document.getElementById('embedFooter').value,
+                    thumbnailUrl: document.getElementById('embedThumbnail').value,
+                    imageUrl: document.getElementById('embedImage').value
+                },
+                saveOnly: true // لا ترسل اللوحة، فقط احفظ
+            };
+
+            try {
+                console.log('Saving panel with data:', payload);
+                const response = await fetch(`${API}/panel/${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    console.log('Panel saved successfully');
+                    showNotification(t('notify.success'), t('notify.changesSaved'), 'success');
+                    await loadPanels();
+                } else {
+                    console.log('Failed to save panel, response:', response);
+                    showNotification(t('notify.error'), t('notify.failedSave'), 'error');
+                }
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+        }
+
+        async function sendPanel() {
+            if (!currentPanel) {
+                showNotification(t('notify.error'), t('notify.noPanelSelected'), 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API}/send-panel/${currentPanel}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showNotification(t('notify.success'), t('notify.panelSent'), 'success');
+                } else {
+                    const error = await response.json();
+                    showNotification(t('notify.error'), error.error || t('notify.failedSend'), 'error');
+                }
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+        }
+
+        async function deletePanel(id) {
+            const title = currentLang === 'ar' ? 'حذف اللوحة' : 'Delete Panel';
+            const message = currentLang === 'ar' ? 'هل أنت متأكد من حذف هذه اللوحة؟ هذا الإجراء لا يمكن التراجع عنه.' : 'Are you sure you want to delete this panel? This action cannot be undone.';
+            showConfirmModal(title, message, async () => {
+
+            try {
+                await fetch(`${API}/panel/${id}`, { method: 'DELETE' });
+                showNotification(t('notify.success'), t('notify.panelDeleted'), 'success');
+
+                if (currentPanel === id) {
+                    document.getElementById('panelEditor').classList.remove('active');
+                    document.getElementById('noPanelSelected').style.display = 'flex';
+                    currentPanel = null;
+                }
+
+                await loadPanels();
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+            }); // إغلاق callback function
+        }
+
+        async function createNewPanel(id, name) {
+            if (panels[id]) {
+                showNotification(t('notify.warning'), t('notify.panelExists'), 'warning');
+                editPanel(id);
+                return;
+            }
+
+            panels[id] = {
+                name: name || `Panel ${id}`,
+                logChannelId: null,
+                authorizedRoles: {},
+                dashboardEmbed: {
+                    title: 'Role Management Panel',
+                    description: 'Select an action from the buttons below.',
+                    color: '#5865f2',
+                    footer: 'moonstone System',
+                    thumbnailUrl: '',
+                    imageUrl: ''
+                }
+            };
+
+            try {
+                const response = await fetch(`${API}/panel/${id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(panels[id])
+                });
+
+                if (response.ok) {
+                    showNotification(t('notify.success'), t('notify.panelCreated'), 'success');
+                    await loadPanels();
+                    editPanel(id);
+                } else {
+                    showNotification(t('notify.error'), t('notify.failedCreate'), 'error');
+                }
+            } catch (error) {
+                showNotification(t('notify.error'), error.message, 'error');
+            }
+        }
+
+        // ==================== TRANSLATION SYSTEM ====================
+        const translations = {
+            en: {
+                // Header
+                'header.subtitle': 'Roles Management System',
+                'header.loading': 'Loading...',
+                'header.role': 'Administrator',
+                'header.logout': 'Logout',
+
+                // Sidebar
+                'sidebar.panels': 'Panels',
+                'sidebar.noPanels': 'No panels yet',
+                'sidebar.createPanel': 'Create New Panel',
+                'sidebar.admins': 'Administrators',
+                'sidebar.loadingAdmins': 'Loading admins...',
+                'sidebar.addAdmin': 'Add Admin',
+                'sidebar.noAdmins': 'No admins configured',
+
+                // Empty State
+                'empty.title': 'Welcome to Dashboard',
+                'empty.subtitle': 'Select a panel from the sidebar to start editing, or create a new one to get started.',
+
+                // Tabs
+                'tabs.basic': 'Basic',
+                'tabs.appearance': 'Appearance',
+                'tabs.roles': 'Roles',
+                'tabs.preview': 'Preview',
+
+                // Basic Settings
+                'basic.title': 'Basic Settings',
+                'basic.subtitle': 'Configure the basic panel settings',
+                'basic.channelId': 'Channel ID',
+                'basic.panelName': 'Panel Name',
+                'basic.panelNamePlaceholder': 'Enter panel name',
+                'basic.logChannel': 'Log Channel ID',
+                'basic.logChannelPlaceholder': 'Enter log channel ID',
+
+                // Appearance
+                'appearance.title': 'Appearance Settings',
+                'appearance.subtitle': 'Customize the embed appearance',
+                'appearance.embedTitle': 'Embed Title',
+                'appearance.embedColor': 'Embed Color',
+                'appearance.description': 'Description',
+                'appearance.footer': 'Footer Text',
+                'appearance.thumbnail': 'Thumbnail URL',
+                'appearance.image': 'Image URL',
+
+                // Roles
+                'roles.title': 'Role Management',
+                'roles.subtitle': 'Configure which roles can be granted',
+                'roles.addNew': 'Add New Role',
+                'roles.selectRole': 'Select Role',
+                'roles.selectRolePlaceholder': 'Choose a role...',
+                'roles.selectPermission': 'Choose permission...',
+                'roles.roleId': 'Role ID',
+                'roles.roleType': 'Role Type',
+                'roles.emoji': 'Emoji',
+                'roles.add': 'Add',
+                'roles.addedRoles': 'Added Roles',
+                'roles.noRoles': 'No roles added yet',
+                'roles.grantable': 'Grantable',
+                'roles.admin': 'Admin',
+                'roles.both': 'Both',
+                'roles.adminDesc': 'Can grant/remove all roles',
+                'roles.grantableDesc': 'Can be granted to members',
+                'roles.bothDesc': 'Has both permissions',
+                'roles.permission': 'Permission',
+                'roles.emojiPlaceholder': 'Custom emoji',
+                'roles.count': 'roles',
+
+                // Preview
+                'preview.title': 'Live Preview',
+                'preview.subtitle': 'See how your panel will look',
+                'preview.refresh': 'Refresh Preview',
+                'preview.save': 'Save Changes',
+                'preview.send': 'Send Panel',
+
+                // Modals
+                'modal.createPanel': 'Create New Panel',
+                'modal.createPanelSubtitle': 'Enter the channel ID where you want to create the panel',
+                'modal.panelName': 'Panel Name',
+                'modal.channelId': 'Channel ID',
+                'modal.cancel': 'Cancel',
+                'modal.confirm': 'Confirm',
+                'modal.create': 'Create Panel',
+                'modal.addAdmin': 'Add New Admin',
+                'modal.addAdminSubtitle': 'Enter Discord User ID to grant dashboard access',
+                'modal.userId': 'User ID',
+                'modal.addAdminBtn': 'Add Admin',
+
+                // Notifications
+                'notify.success': 'Success',
+                'notify.error': 'Error',
+                'notify.warning': 'Warning',
+                'notify.deleted': 'Deleted',
+                'notify.panelCreated': 'Panel created successfully',
+                'notify.panelSaved': 'Panel saved successfully',
+                'notify.panelSent': 'Panel sent successfully',
+                'notify.panelDeleted': 'Panel deleted successfully',
+                'notify.adminAdded': 'Admin added successfully',
+                'notify.adminRemoved': 'Admin removed successfully',
+                'notify.roleAdded': 'Role added successfully',
+                'notify.roleRemoved': 'Role removed successfully',
+                'notify.changesSaved': 'Changes saved successfully',
+                'notify.panelExists': 'Panel already exists',
+                'notify.noPanelSelected': 'No panel selected',
+                'notify.enterPanelName': 'Please enter a panel name',
+                'notify.enterChannelId': 'Please enter a channel ID',
+                'notify.channelIdNumbers': 'Channel ID must be numbers only',
+                'notify.enterUserId': 'Please enter a user ID',
+                'notify.userIdNumbers': 'User ID must be numbers only',
+                'notify.selectRole': 'Please select a role',
+                'notify.enterRoleId': 'Enter a valid role ID',
+                'notify.failedSave': 'Failed to save changes',
+                'notify.failedSend': 'Failed to send panel',
+                'notify.failedCreate': 'Failed to create panel',
+                'notify.failedAddAdmin': 'Failed to add admin',
+                'notify.failedRemoveAdmin': 'Failed to remove admin',
+
+                // Badges
+                'badge.owner': 'Owner',
+                'badge.admin': 'Admin',
+
+                // Actions
+                'action.removeAdmin': 'Remove Admin',
+                'action.delete': 'Delete'
+            },
+            ar: {
+                // Header
+                'header.subtitle': 'نظام إدارة الرتب',
+                'header.loading': 'جاري التحميل...',
+                'header.role': 'مسؤول',
+                'header.logout': 'تسجيل الخروج',
+
+                // Sidebar
+                'sidebar.panels': 'اللوحات',
+                'sidebar.noPanels': 'لا توجد لوحات بعد',
+                'sidebar.createPanel': 'إنشاء لوحة جديدة',
+                'sidebar.admins': 'المسؤولون',
+                'sidebar.loadingAdmins': 'جاري تحميل المسؤولين...',
+                'sidebar.addAdmin': 'إضافة مسؤول',
+                'sidebar.noAdmins': 'لا يوجد مسؤولون',
+
+                // Empty State
+                'empty.title': 'مرحباً بك في لوحة التحكم',
+                'empty.subtitle': 'اختر لوحة من القائمة الجانبية للتعديل، أو أنشئ لوحة جديدة للبدء.',
+
+                // Tabs
+                'tabs.basic': 'أساسي',
+                'tabs.appearance': 'المظهر',
+                'tabs.roles': 'الرتب',
+                'tabs.preview': 'معاينة',
+
+                // Basic Settings
+                'basic.title': 'الإعدادات الأساسية',
+                'basic.subtitle': 'تكوين إعدادات اللوحة الأساسية',
+                'basic.channelId': 'معرف القناة',
+                'basic.panelName': 'اسم اللوحة',
+                'basic.panelNamePlaceholder': 'أدخل اسم اللوحة',
+                'basic.logChannel': 'معرف قناة السجل',
+                'basic.logChannelPlaceholder': 'أدخل معرف قناة السجل',
+
+                // Appearance
+                'appearance.title': 'إعدادات المظهر',
+                'appearance.subtitle': 'تخصيص مظهر الرسالة',
+                'appearance.embedTitle': 'عنوان الرسالة',
+                'appearance.embedColor': 'لون الرسالة',
+                'appearance.description': 'الوصف',
+                'appearance.footer': 'نص التذييل',
+                'appearance.thumbnail': 'رابط الصورة المصغرة',
+                'appearance.image': 'رابط الصورة',
+
+                // Roles
+                'roles.title': 'إدارة الرتب',
+                'roles.subtitle': 'تكوين الرتب التي يمكن منحها',
+                'roles.addNew': 'إضافة رتبة جديدة',
+                'roles.selectRole': 'اختيار الرتبة',
+                'roles.selectRolePlaceholder': 'اختر رتبة...',
+                'roles.selectPermission': 'اختر الصلاحية...',
+                'roles.roleId': 'معرف الرتبة',
+                'roles.roleType': 'نوع الرتبة',
+                'roles.emoji': 'إيموجي',
+                'roles.add': 'إضافة',
+                'roles.addedRoles': 'الرتب المضافة',
+                'roles.noRoles': 'لم تتم إضافة رتب بعد',
+                'roles.grantable': 'قابلة للمنح',
+                'roles.admin': 'مسؤول',
+                'roles.both': 'كلاهما',
+                'roles.adminDesc': 'يمكنه منح/إزالة جميع الرتب',
+                'roles.grantableDesc': 'يمكن منحها للأعضاء',
+                'roles.bothDesc': 'يملك كلا الصلاحيتين',
+                'roles.permission': 'الصلاحية',
+                'roles.emojiPlaceholder': 'إيموجي مخصص',
+                'roles.count': 'رتب',
+
+                // Preview
+                'preview.title': 'معاينة مباشرة',
+                'preview.subtitle': 'شاهد كيف ستبدو لوحتك',
+                'preview.refresh': 'تحديث المعاينة',
+                'preview.save': 'حفظ التغييرات',
+                'preview.send': 'إرسال اللوحة',
+
+                // Modals
+                'modal.createPanel': 'إنشاء لوحة جديدة',
+                'modal.createPanelSubtitle': 'أدخل معرف القناة التي تريد إنشاء اللوحة فيها',
+                'modal.panelName': 'اسم اللوحة',
+                'modal.channelId': 'معرف القناة',
+                'modal.cancel': 'إلغاء',
+                'modal.confirm': 'تأكيد',
+                'modal.create': 'إنشاء اللوحة',
+                'modal.addAdmin': 'إضافة مسؤول جديد',
+                'modal.addAdminSubtitle': 'أدخل معرف مستخدم Discord لمنح صلاحية الوصول',
+                'modal.userId': 'معرف المستخدم',
+                'modal.addAdminBtn': 'إضافة مسؤول',
+
+                // Notifications
+                'notify.success': 'نجاح',
+                'notify.error': 'خطأ',
+                'notify.warning': 'تحذير',
+                'notify.deleted': 'تم الحذف',
+                'notify.panelCreated': 'تم إنشاء اللوحة بنجاح',
+                'notify.panelSaved': 'تم حفظ اللوحة بنجاح',
+                'notify.panelSent': 'تم إرسال اللوحة بنجاح',
+                'notify.panelDeleted': 'تم حذف اللوحة بنجاح',
+                'notify.adminAdded': 'تم إضافة المسؤول بنجاح',
+                'notify.adminRemoved': 'تم إزالة المسؤول بنجاح',
+                'notify.roleAdded': 'تمت إضافة الرتبة بنجاح',
+                'notify.roleRemoved': 'تمت إزالة الرتبة بنجاح',
+                'notify.changesSaved': 'تم حفظ التغييرات بنجاح',
+                'notify.panelExists': 'اللوحة موجودة بالفعل',
+                'notify.noPanelSelected': 'لم يتم تحديد لوحة',
+                'notify.enterPanelName': 'الرجاء إدخال اسم اللوحة',
+                'notify.enterChannelId': 'الرجاء إدخال معرف القناة',
+                'notify.channelIdNumbers': 'معرف القناة يجب أن يكون أرقام فقط',
+                'notify.enterUserId': 'الرجاء إدخال معرف المستخدم',
+                'notify.userIdNumbers': 'معرف المستخدم يجب أن يكون أرقام فقط',
+                'notify.selectRole': 'الرجاء اختيار رتبة',
+                'notify.enterRoleId': 'أدخل معرف رتبة صالح',
+                'notify.failedSave': 'فشل في حفظ التغييرات',
+                'notify.failedSend': 'فشل في إرسال اللوحة',
+                'notify.failedCreate': 'فشل في إنشاء اللوحة',
+                'notify.failedAddAdmin': 'فشل في إضافة المسؤول',
+                'notify.failedRemoveAdmin': 'فشل في إزالة المسؤول',
+
+                // Badges
+                'badge.owner': 'المالك',
+                'badge.admin': 'مسؤول',
+
+                // Actions
+                'action.removeAdmin': 'إزالة المسؤول',
+                'action.delete': 'حذف'
+            }
+        };
+
+        let currentLang = localStorage.getItem('dashboardLang') || 'en';
+
+        function applyTranslations() {
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+
+            // Update placeholder attributes
+            const placeholderElements = document.querySelectorAll('[data-i18n-placeholder]');
+            placeholderElements.forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.placeholder = translations[currentLang][key];
+                }
+            });
+
+            // Update language button text
+            document.getElementById('currentLang').textContent = currentLang.toUpperCase();
+
+            // Update body direction for RTL
+            if (currentLang === 'ar') {
+                document.body.classList.add('rtl');
+            } else {
+                document.body.classList.remove('rtl');
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            localStorage.setItem('dashboardLang', currentLang);
+            applyLanguageSettings();
+            applyTranslations();
+            // Re-render dynamic content with new language
+            renderPanelList();
+            loadAdmins();
+            if (currentPanel) {
+                renderRolesList();
+            }
+        }
+
+        function applyLanguageSettings() {
+            // Update RTL/LTR direction
+            if (currentLang === 'ar') {
+                document.body.classList.add('rtl');
+                document.documentElement.setAttribute('lang', 'ar');
+                document.documentElement.setAttribute('dir', 'rtl');
+            } else {
+                document.body.classList.remove('rtl');
+                document.documentElement.setAttribute('lang', 'en');
+                document.documentElement.setAttribute('dir', 'ltr');
+            }
+            // Update language toggle button text
+            const langBtn = document.getElementById('currentLang');
+            if (langBtn) {
+                langBtn.textContent = currentLang.toUpperCase();
+            }
+        }
+
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Apply saved language settings
+            applyLanguageSettings();
+            applyTranslations();
+
+            loadUserInfo();
+            loadPanels();
+            loadAdmins();
+            loadServerRoles();
+
+            // Custom select event listeners
+            document.getElementById('customRoleSelect').addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('open');
+                document.getElementById('customRoleOptions').classList.toggle('show');
+            });
+
+            document.getElementById('customPermissionSelect').addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('open');
+                document.getElementById('customPermissionOptions').classList.toggle('show');
+            });
+
+            // Handle permission option selection
+            document.querySelectorAll('.permission-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    const text = this.querySelector('.role-option-name').textContent;
+                    selectCustomPermission(value, text);
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.custom-select-container')) {
+                    document.querySelectorAll('.custom-select').forEach(select => select.classList.remove('open'));
+                    document.querySelectorAll('.custom-options').forEach(options => options.classList.remove('show'));
+                }
+            });
+
+            // Auto-update preview on input changes
+            ['embedTitle', 'embedDescription', 'embedFooter', 'embedColor', 'embedImage', 'embedThumbnail'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', updatePreview);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
